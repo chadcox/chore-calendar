@@ -43,7 +43,7 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 APP_NAME = os.environ.get('CHORE_APP_NAME', 'Family Chore Calendar')
-APP_VERSION = "1.4"  # bumping from 1.3.0; switching to simple major.minor format
+APP_VERSION = "1.0.0"
 
 
 @asynccontextmanager
