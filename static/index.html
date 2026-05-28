@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🧹 Family Chore Calendar</title>
+<link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+<div class="app-container" id="app">
+  <header>
+    <h1 id="appTitle">🧹 Family Chore Calendar</h1>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+      <span id="currentUserBadge" class="current-user-badge" hidden></span>
+      <button class="btn btn-primary" id="peoplePanelBtn" onclick="openPeoplePanel()" aria-label="Manage people" hidden>👥 People</button>
+      <button class="btn btn-secondary" onclick="openChoreModal()" aria-label="Add chore">➕ Add Chore</button>
+      <button class="btn btn-ghost" onclick="openStatsModal()" aria-label="View stats">📊 Stats</button>
+      <button class="btn btn-ghost" onclick="logout()" aria-label="Sign out">🚪 Sign out</button>
+      <button class="btn btn-ghost" id="quickTodayBtn" style="margin-left:8px;" onclick="goToday();setView('day',true);" aria-label="Today view">🗓 Today</button>
+    </div>
+  </header>
+
+  <div class="people-bar" id="peopleBar"></div>
+
+  <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px;">
+    <div class="view-toggle" role="tablist" aria-label="Calendar view">
+      <button id="viewDayBtn" role="tab" onclick="setView('day')">📅 Day</button>
+      <button id="viewWeekBtn" role="tab" onclick="setView('week')">🗓 Week</button>
+      <button id="viewMonthBtn" role="tab" onclick="setView('month')">📆 Month</button>
+    </div>
+    <div class="cal-nav" id="calNav">
+      <button onclick="navPrev()" aria-label="Previous">◀</button>
+      <h2 id="monthTitle">Loading...</h2>
+      <button onclick="navNext()" aria-label="Next">▶</button>
+      <button class="btn btn-ghost btn-sm" onclick="goToday()">Today</button>
+    </div>
+  </div>
+
+  <div class="people-bar" id="leaderboardStrip" style="display:none;margin-top:6px;"></div>
+
+  <div class="calendar" id="calendar"></div>
+  <div id="dayViewContainer"></div>
+  <div id="weekViewContainer" style="display:none;"></div>
+</div>
+
+<div class="side-panel-overlay" id="peoplePanelOverlay" onclick="closePeoplePanel()"></div>
+<div class="side-panel" id="peoplePanel" role="dialog" aria-modal="true" aria-labelledby="peoplePanelTitle">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+    <h2 id="peoplePanelTitle" style="display:flex;align-items:center;gap:8px;">👥 People</h2>
+    <button class="modal-close" onclick="closePeoplePanel()" aria-label="Close">✕</button>
+  </div>
+  <div class="people-grid" id="peopleGrid"></div>
+
+  <div id="addPersonSection">
+    <h3 style="color:#5D4037;margin-top:16px;margin-bottom:8px;">➕ Add Person</h3>
+    <form id="addPersonForm" onsubmit="addPerson(event)">
+      <div class="form-group">
+        <label for="personName">Name</label>
+        <input type="text" id="personName" required placeholder="e.g. Mom">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="personColor">Color</label>
+          <input type="color" id="personColor" value="#FF6B6B">
+        </div>
+        <div class="form-group">
+          <label for="personEmoji">Emoji</label>
+          <input type="text" id="personEmoji" value="🧑" maxlength="10" required>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="personUsername">Login username</label>
+          <input type="text" id="personUsername" required pattern="[A-Za-z0-9_-]+" placeholder="e.g. mom" autocomplete="off">
+        </div>
+        <div class="form-group">
+          <label for="personPassword">Initial password</label>
+          <input type="password" id="personPassword" required minlength="4" placeholder="At least 4 characters" autocomplete="new-password">
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">Add Person</button>
+    </form>
+  </div>
+
+  <div id="editPersonSection" style="display:none;">
+    <h3 style="color:#5D4037;margin-top:16px;margin-bottom:8px;">✏️ Edit Person</h3>
+    <form id="editPersonForm" onsubmit="saveEditPerson(event)">
+      <input type="hidden" id="editPersonId">
+      <div class="form-group">
+        <label for="editPersonName">Name</label>
+        <input type="text" id="editPersonName" required placeholder="e.g. Mom">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="editPersonColor">Color</label>
+          <input type="color" id="editPersonColor" value="#FF6B6B">
+        </div>
+        <div class="form-group">
+          <label for="editPersonEmoji">Emoji</label>
+          <input type="text" id="editPersonEmoji" value="🧑" maxlength="10" required>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button type="submit" class="btn btn-primary" style="flex:1;justify-content:center;">💾 Save</button>
+        <button type="button" class="btn btn-ghost" onclick="cancelEditPerson()">Cancel</button>
+      </div>
+    </form>
+    <div id="resetPasswordSection" style="display:none;margin-top:16px;padding-top:16px;border-top:1px solid #eee;">
+      <h3 style="color:#5D4037;margin-bottom:8px;">🔑 Reset password</h3>
+      <form id="resetPasswordForm" onsubmit="resetPersonPassword(event)">
+        <input type="hidden" id="resetPasswordPersonId">
+        <div class="form-group">
+          <label for="resetPasswordValue">New password</label>
+          <input type="password" id="resetPasswordValue" required minlength="4" autocomplete="new-password">
+        </div>
+        <button type="submit" class="btn btn-secondary" style="width:100%;justify-content:center;">Reset password</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="choreModalOverlay" onclick="closeChoreModal()">
+  <div class="modal" id="choreModal" role="dialog" aria-modal="true" aria-labelledby="choreModalTitle" onclick="event.stopPropagation()">
+    <button class="modal-close" onclick="closeChoreModal()" aria-label="Close">✕</button>
+    <h2 id="choreModalTitle">➕ New Chore</h2>
+    <form id="choreForm" onsubmit="saveChore(event)">
+      <input type="hidden" id="choreId" value="">
+      <input type="hidden" id="choreCompleteDate" value="">
+      <div class="form-group">
+        <label for="choreTitle">Title</label>
+        <input type="text" id="choreTitle" required placeholder="e.g. Wash dishes">
+      </div>
+      <div class="form-group">
+        <label for="choreDesc">Description</label>
+        <textarea id="choreDesc" placeholder="Optional details..."></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="choreStart">Start Date</label>
+          <input type="date" id="choreStart" required>
+        </div>
+        <div class="form-group">
+          <label for="choreEnd">End Date</label>
+          <input type="date" id="choreEnd" required>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="choreRecurrence">Recurrence</label>
+        <select id="choreRecurrence">
+          <option value="">None (one-time)</option>
+          <option value="daily">Daily</option>
+          <option value="weekly">Weekly</option>
+          <option value="monthly">Monthly</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="chorePoints">Points (per completion)</label>
+        <select id="chorePoints">
+          <option value="1">⭐ 1 — Quick task</option>
+          <option value="2">⭐⭐ 2 — Regular</option>
+          <option value="3">⭐⭐⭐ 3 — Effort needed</option>
+          <option value="5">⭐⭐⭐⭐⭐ 5 — Big job</option>
+          <option value="10">🌟 10 — Epic chore</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Assigned People</label>
+        <div class="checkbox-group" id="chorePeopleCheckboxes"></div>
+      </div>
+      <div class="form-group">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+          <input type="checkbox" id="choreRotation" style="width:auto;" onchange="toggleRotationUI()">
+          🔄 Rotate assignment through assignees each occurrence
+        </label>
+        <div id="rotationOrderPreview" style="display:none;margin-top:4px;font-size:0.8rem;color:#888;">Rotation follows the order people are checked above.</div>
+      </div>
+      <div id="choreCompleteGroup" class="form-group" style="display:none;">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+          <input type="checkbox" id="choreCompleted" style="width:auto;"> ✅ Mark as completed for selected date
+        </label>
+      </div>
+      <div id="choreAuditInfo" class="chore-audit-info" style="display:none;"></div>
+      <div style="display:flex;gap:8px;margin-top:16px;">
+        <button type="submit" class="btn btn-primary" style="flex:1;justify-content:center;" id="choreSaveBtn">💾 Save Chore</button>
+        <button type="button" class="btn btn-danger" id="choreDeleteBtn" onclick="deleteChore()" style="display:none;">🗑️ Delete</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal-overlay" id="detailModalOverlay" onclick="closeDetailModal()">
+  <div class="modal" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="detailTitle" onclick="event.stopPropagation()">
+    <button class="modal-close" onclick="closeDetailModal()" aria-label="Close">✕</button>
+    <h2 id="detailTitle">Chore</h2>
+    <p id="detailDesc" style="color:#666;margin:8px 0;"></p>
+    <div class="chore-detail-label">📅 Dates</div>
+    <p id="detailDates" style="margin:4px 0;"></p>
+    <div class="chore-detail-label">🔄 Recurrence</div>
+    <p id="detailRecurrence" style="margin:4px 0;">None</p>
+    <div class="chore-detail-label">👥 Assigned To</div>
+    <div class="chore-detail-people" id="detailPeople"></div>
+    <div class="chore-detail-label">✅ Status</div>
+    <p id="detailStatus" style="margin:4px 0;"></p>
+    <p id="detailSkipStatus" style="margin:4px 0;color:#888;font-size:0.85rem;"></p>
+    <div class="chore-detail-label">📝 History</div>
+    <p id="detailCreated" class="chore-audit-line"></p>
+    <p id="detailUpdated" class="chore-audit-line"></p>
+    <div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap;">
+      <button class="btn btn-secondary" style="flex:1;justify-content:center;" onclick="editFromDetail()">✏️ Edit</button>
+      <button class="btn btn-primary" id="detailCompleteBtn" onclick="toggleCompleteFromDetail()">Mark Complete ✅</button>
+      <button class="btn btn-ghost" id="detailSkipBtn" onclick="toggleSkipFromDetail()">🏖 Skip Date</button>
+      <button class="btn btn-danger" onclick="deleteFromDetail()">🗑️ Delete</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="statsModalOverlay" onclick="closeStatsModal()">
+  <div class="modal" id="statsModal" role="dialog" aria-modal="true" aria-labelledby="statsModalTitle" onclick="event.stopPropagation()" style="max-width:520px;">
+    <button class="modal-close" onclick="closeStatsModal()" aria-label="Close">✕</button>
+    <h2 id="statsModalTitle">📊 Family Stats</h2>
+    <div style="display:flex;gap:8px;margin:12px 0;flex-wrap:wrap;" id="statsRangeBtns">
+      <button class="btn btn-sm btn-secondary" onclick="loadStats(7)">7 days</button>
+      <button class="btn btn-sm btn-ghost" onclick="loadStats(30)">30 days</button>
+      <button class="btn btn-sm btn-ghost" onclick="loadStats(90)">90 days</button>
+    </div>
+    <div id="statsContent"><p style="color:#888;">Loading...</p></div>
+  </div>
+</div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

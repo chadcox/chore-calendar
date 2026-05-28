@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign in — Family Chore Calendar</title>
+<link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+<div class="login-page">
+  <div class="login-card">
+    <h1 id="appTitle">🧹 Family Chore Calendar</h1>
+    <p class="login-subtitle">Sign in with your family username and password.</p>
+    <form id="loginForm">
+      <div class="form-group">
+        <label for="username">Username</label>
+        <input type="text" id="username" name="username" required autocomplete="username" autofocus>
+      </div>
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" required autocomplete="current-password">
+      </div>
+      <p id="loginError" class="login-error" hidden></p>
+      <button type="submit" class="btn btn-primary login-btn" id="loginBtn">Sign in</button>
+    </form>
+    <p class="forgot-link"><a href="#" id="forgotLink">Forgot password?</a></p>
+  </div>
+</div>
+<script src="/static/login.js"></script>
+</body>
+</html>
