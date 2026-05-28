@@ -53,3 +53,5 @@ docs/*
 # Claude Code / MCP local config (personal dev tooling, not project code)
 .claude/
 .mcp.json
+
+seed_fake_chores.py
