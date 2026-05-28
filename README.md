@@ -6,6 +6,8 @@
 
 A self-hosted chore tracker for families. Assign tasks, track streaks, earn points, and rotate recurring chores automatically. Runs on a Raspberry Pi or any server — mount a tablet on the fridge and give every family member their own login.
 
+![Month view showing chores assigned across the family](static/readme1.png)
+
 ## Features
 
 - **Day / Week / Month views** — tap Today for a fridge-friendly daily view
